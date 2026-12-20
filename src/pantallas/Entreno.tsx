@@ -361,7 +361,7 @@ function FilaSerie({ s, etiqueta, e, anterior, pr, unidad, opciones, actual }: {
       <button class="serie-num" aria-label={`Opciones de la serie ${etiqueta}`} onClick={opciones}>{etiqueta}</button>
       <button class="serie-anterior" disabled={!anterior} onClick={() =>
         anterior && poner({ weight: anterior.weight, reps: anterior.reps, seconds: anterior.seconds })}>
-        {anterior ? serieTexto(anterior, e.kind, unidad) : '—'}
+        <span class="serie-anterior-texto">{anterior ? serieTexto(anterior, e.kind, unidad) : '—'}</span>
         {pr && <span class="pr">PR</span>}
       </button>
       {e.kind === 'weight_reps' && (

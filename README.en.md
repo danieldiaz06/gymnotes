@@ -6,6 +6,8 @@
 
 <p align="center"><a href="https://gymnotes-xi.vercel.app"><b>Open GymNotes</b></a> · <a href="README.md">Leer en español</a></p>
 
+<p align="center"><img src="docs/screenshots/gymnotes.png" alt="GymNotes screenshots: home, workout, exercise progress and history"></p>
+
 Installable web app (PWA) for iPhone, Android and desktop. It works **offline** and, once you sign in,
 **syncs** across devices through the same [server](https://github.com/danieldiaz06/servidor) (Supabase)
 as my Calendar, Reminders and Notes apps. No ads, no trackers. The interface is in Spanish.

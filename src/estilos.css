@@ -1057,6 +1057,11 @@ button.fila:active {
   font-size: 14px;
   color: var(--secundario);
 }
+.serie-anterior-texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .serie-anterior:disabled {
   opacity: 1;
 }

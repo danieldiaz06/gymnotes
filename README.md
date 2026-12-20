@@ -6,6 +6,8 @@
 
 <p align="center"><a href="https://gymnotes-xi.vercel.app"><b>Abrir GymNotes</b></a> · <a href="README.en.md">Read in English</a></p>
 
+<p align="center"><img src="docs/screenshots/gymnotes.png" alt="Capturas de GymNotes: inicio, entreno, progreso de un ejercicio e historial"></p>
+
 App web instalable (PWA) para iPhone, Android y ordenador. Funciona **sin conexión** y,
 si entras con tu cuenta, se **sincroniza** entre dispositivos a través del mismo
 [servidor](https://github.com/danieldiaz06/servidor) (Supabase) que Calendario, Recordatorios y Notas.
