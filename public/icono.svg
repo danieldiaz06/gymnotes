@@ -1,12 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="f" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="fondo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A2A2E"/>
+      <stop offset="1" stop-color="#151517"/>
+    </linearGradient>
+    <linearGradient id="naranja" gradientUnits="userSpaceOnUse" x1="0" y1="146" x2="0" y2="366">
       <stop offset="0" stop-color="#FFB13B"/>
       <stop offset="1" stop-color="#FF7A00"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="115" fill="url(#f)"/>
-  <g fill="#FFFFFF">
+  <rect width="512" height="512" rx="115" fill="url(#fondo)"/>
+  <g fill="url(#naranja)">
     <rect x="90" y="196" width="40" height="120" rx="20"/>
     <rect x="140" y="146" width="56" height="220" rx="26"/>
     <rect x="190" y="236" width="132" height="40" rx="8"/>
