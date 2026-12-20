@@ -108,7 +108,7 @@ export async function entrarConEmail(email: string, clave: string, crear: boolea
   if (!cliente) return 'La sincronización no está configurada.';
   try {
     if (crear) {
-      const { data, error } = await cliente.auth.signUp({ email, password: clave });
+      const { data, error } = await cliente.auth.signUp({ email, password: clave, options: { emailRedirectTo: location.origin + location.pathname } });
       if (error) return traducir(error.message);
       if (!data.session) return '✓ Cuenta creada. Abre el email de confirmación y vuelve a entrar.';
       return null;
