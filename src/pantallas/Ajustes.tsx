@@ -76,7 +76,7 @@ export function Ajustes() {
       <Cabecera />
       <h1 class="titulo-grande">Ajustes</h1>
 
-      <Grupo titulo="Cuenta">
+      {cliente && <Grupo titulo="Cuenta">
         {sesion ? (
           <>
             <Fila titulo={sesion.user.email ?? 'Conectado'} sub={TEXTO_ESTADO[estado] + (motor.ultimoError && estado === 'error' ? ` (${motor.ultimoError})` : '')} />
@@ -89,12 +89,10 @@ export function Ajustes() {
               if (await confirmar(aviso, 'Cerrar sesión')) await salir();
             }} />
           </>
-        ) : cliente ? (
-          <Acceso />
         ) : (
-          <Fila titulo="Sin sincronización" sub="Esta versión guarda los datos solo en este dispositivo." />
+          <Acceso />
         )}
-      </Grupo>
+      </Grupo>}
 
       <Grupo titulo="Registro">
         <div class="fila columna">
