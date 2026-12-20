@@ -12,13 +12,18 @@ as my Calendar, Reminders and Notes apps. No ads, no trackers. The interface is 
 
 ## Features
 
-- **Routines** with your exercises in the order you do them.
+- **Rotating routines**: the home screen suggests the next one, the routine you haven't done for longest.
 - **Your own exercises**: no built-in catalogue. Each one is logged as weight × reps, reps only or time.
-- **One logging template** for everything: big − / + buttons, "last time" shown in grey, tap a set to fix it.
-- **Rest timer** that starts when you save a set (per-exercise duration), ±15 s, vibration and a beep.
+- **Guided workout on one screen**: every exercise with its set table, pre-filled from last time,
+  plus a "Previous" column. Adjust and tick ✓.
+- **Live PRs**: a set that beats your previous best is flagged as **PR**.
+- **Warm-up sets**, excluded from records and volume.
+- **Automatic rest timer** on each tick (per-exercise duration), ±15 s, vibration and a beep.
   It stores the end time, so closing the app doesn't lose it.
-- **Stopwatch** for timed exercises, **history** per workout and per exercise, best set and estimated 1RM.
-- Light / dark, kg / lb, JSON export and import.
+- **In-row stopwatch** for timed exercises.
+- **Progress**: estimated 1RM chart per exercise, best set and best volume; weekly summary and a
+  summary when you finish.
+- Keeps the screen awake while training. Light / dark, kg / lb, JSON export and import.
 
 ## Install
 

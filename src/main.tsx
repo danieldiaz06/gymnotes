@@ -11,7 +11,6 @@ import { Ejercicio, Ejercicios } from './pantallas/Ejercicios';
 import { Entreno } from './pantallas/Entreno';
 import { Historial } from './pantallas/Historial';
 import { Inicio } from './pantallas/Inicio';
-import { Registro } from './pantallas/Registro';
 import { Rutina } from './pantallas/Rutina';
 
 iniciarServidor();
@@ -36,7 +35,7 @@ function App() {
       pantalla = <Rutina id={r[1]} />;
       break;
     case 'entreno':
-      pantalla = r[2] === 'ejercicio' ? <Registro workoutId={r[1]} exerciseId={r[3]} /> : <Entreno id={r[1]} />;
+      pantalla = <Entreno id={r[1]} />;
       break;
     case 'ejercicio':
       pantalla = <Ejercicio id={r[1]} />;

@@ -22,7 +22,8 @@ export function serieTexto(s: Pick<Serie, 'weight' | 'reps' | 'seconds'>, tipo: 
 }
 
 /** Resumen de varias series: «3 × 8 · 60 kg» si son iguales, o la lista. */
-export function resumen(series: Serie[], tipo: Tipo, unidad: string) {
+export function resumen(todas: Serie[], tipo: Tipo, unidad: string) {
+  const series = todas.filter((s) => s.done_at && !s.warmup);
   if (series.length === 0) return 'Sin series';
   const textos = series.map((s) => serieTexto(s, tipo, unidad));
   if (textos.every((t) => t === textos[0]) && series.length > 1) {
@@ -49,3 +50,17 @@ export const NOMBRE_TIPO: Record<Tipo, string> = {
   reps: 'Solo repeticiones',
   time: 'Tiempo',
 };
+
+/** «hoy», «ayer», «hace 3 días», «hace 2 semanas». */
+export function hace(iso: string) {
+  const d0 = new Date();
+  d0.setHours(0, 0, 0, 0);
+  const d1 = new Date(iso);
+  d1.setHours(0, 0, 0, 0);
+  const dias = Math.round((d0.getTime() - d1.getTime()) / 864e5);
+  if (dias <= 0) return 'hoy';
+  if (dias === 1) return 'ayer';
+  if (dias < 14) return `hace ${dias} días`;
+  if (dias < 60) return `hace ${Math.floor(dias / 7)} semanas`;
+  return `hace ${Math.floor(dias / 30)} meses`;
+}

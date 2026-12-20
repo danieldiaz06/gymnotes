@@ -22,6 +22,7 @@ const RUTAS = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
   menos: 'M5 12h14',
   buscar: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  puntos: 'M5 12h.01M12 12h.01M19 12h.01',
   reloj: 'M12 8v4l2.5 2.5M12 21a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM10 2h4',
 } as const;
 export type NombreIcono = keyof typeof RUTAS;

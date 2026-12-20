@@ -1,9 +1,9 @@
 import { useState } from 'preact/hooks';
 import { db, type Tipo } from '../datos/db';
-import { ejercicios, mejorSerie, sesionesDe, unaRM } from '../datos/consultas';
+import { ejercicios, mejorSerie, sesionesDe, unaRM, valorMarca, volumen } from '../datos/consultas';
 import { borrar, guardar } from '../datos/repo';
 import { Cabecera, confirmar, Fila, Grupo, Icono, Paso, Vacio } from '../ui/componentes';
-import { dia, mmss, NOMBRE_TIPO, numero, serieTexto } from '../ui/formato';
+import { dia, diaCorto, mmss, NOMBRE_TIPO, numero, serieTexto } from '../ui/formato';
 import { ir, useAjustes, useConsulta } from '../ui/ganchos';
 import { SelectorEjercicio } from './Selector';
 
@@ -58,9 +58,15 @@ export function Ejercicio({ id }: { id: string }) {
     );
   }
 
-  const todas = sesiones.flatMap((s) => s.series);
+  const todas = sesiones.flatMap((s) => s.series).filter((s) => !s.warmup);
   const mejor = mejorSerie(e, todas);
   const rm = e.kind === 'weight_reps' && todas.length ? Math.max(...todas.map(unaRM)) : 0;
+  const maxVol = e.kind === 'weight_reps' ? Math.max(0, ...sesiones.map((x) => volumen(x.series))) : 0;
+  const puntos = sesiones
+    .slice(0, 20)
+    .reverse()
+    .map((x) => ({ fecha: x.entreno.started_at, v: Math.max(0, ...x.series.filter((s) => !s.warmup).map((s) => valorMarca(e.kind, s))) }))
+    .filter((x) => x.v > 0);
 
   return (
     <main class="pantalla">
@@ -83,7 +89,7 @@ export function Ejercicio({ id }: { id: string }) {
       {mejor && (
         <div class="marcas">
           <div class="marca">
-            <span>Mejor marca</span>
+            <span>Mejor serie</span>
             <strong>{serieTexto(mejor, e.kind, unidad)}</strong>
           </div>
           {rm > 0 && (
@@ -92,11 +98,23 @@ export function Ejercicio({ id }: { id: string }) {
               <strong>{numero(Math.round(rm * 10) / 10)} {unidad}</strong>
             </div>
           )}
+          {maxVol > 0 && (
+            <div class="marca">
+              <span>Mejor volumen</span>
+              <strong>{numero(Math.round(maxVol))} {unidad}</strong>
+            </div>
+          )}
           <div class="marca">
             <span>Sesiones</span>
             <strong>{sesiones.length}</strong>
           </div>
         </div>
+      )}
+
+      {puntos.length >= 2 && (
+        <Grupo titulo={e.kind === 'weight_reps' ? `Progreso · 1RM estimado (${unidad})` : e.kind === 'reps' ? 'Progreso · más repeticiones' : 'Progreso · más tiempo'}>
+          <Grafica puntos={puntos} formato={e.kind === 'time' ? mmss : (v) => numero(Math.round(v * 10) / 10)} />
+        </Grupo>
       )}
 
       <Grupo titulo="Registro">
@@ -124,10 +142,54 @@ export function Ejercicio({ id }: { id: string }) {
         {sesiones.length === 0 && <Vacio>Cuando apuntes series aparecerán aquí.</Vacio>}
         {sesiones.map(({ entreno, series }) => (
           <Fila key={entreno.id} titulo={dia(entreno.started_at)}
-            sub={series.map((s) => serieTexto(s, e.kind, unidad)).join(' · ')}
+            sub={series.map((s) => (s.warmup ? 'C ' : '') + serieTexto(s, e.kind, unidad)).join(' · ')}
             onClick={() => ir(`/entreno/${entreno.id}`)} />
         ))}
       </Grupo>
     </main>
+  );
+}
+
+/** Línea de progreso por sesión, sin librerías. */
+function Grafica({ puntos, formato }: { puntos: { fecha: string; v: number }[]; formato: (v: number) => string }) {
+  const W = 320;
+  const H = 120;
+  const m = { x: 8, y: 14 };
+  const vs = puntos.map((p) => p.v);
+  let min = Math.min(...vs);
+  let max = Math.max(...vs);
+  if (max - min < 1e-9) {
+    min -= 1;
+    max += 1;
+  }
+  const x = (i: number) => m.x + (i * (W - 2 * m.x)) / (puntos.length - 1);
+  const y = (v: number) => m.y + (1 - (v - min) / (max - min)) * (H - 2 * m.y);
+  const linea = puntos.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
+  const area = `${linea} L${x(puntos.length - 1).toFixed(1)},${H} L${x(0).toFixed(1)},${H} Z`;
+  const ultimo = puntos[puntos.length - 1];
+  const mejor = Math.max(...vs);
+  return (
+    <div class="grafica">
+      <div class="grafica-datos">
+        <span><strong>{formato(ultimo.v)}</strong> último</span>
+        <span><strong>{formato(mejor)}</strong> mejor</span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
+        aria-label={`Progreso: de ${formato(puntos[0].v)} a ${formato(ultimo.v)}`}>
+        <defs>
+          <linearGradient id="relleno" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--marca)" stop-opacity="0.28" />
+            <stop offset="1" stop-color="var(--marca)" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path d={area} fill="url(#relleno)" />
+        <path d={linea} fill="none" stroke="var(--marca)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"
+          vector-effect="non-scaling-stroke" />
+      </svg>
+      <div class="grafica-eje">
+        <span>{diaCorto(puntos[0].fecha)}</span>
+        <span>{diaCorto(ultimo.fecha)}</span>
+      </div>
+    </div>
   );
 }

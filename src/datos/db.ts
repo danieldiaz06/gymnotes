@@ -50,6 +50,9 @@ export interface Serie extends Base {
   weight: number | null;
   reps: number | null;
   seconds: number | null;
+  /** Calentamiento: no cuenta para récords ni volumen. */
+  warmup: boolean;
+  /** null = planificada, aún sin hacer. */
   done_at: string | null;
 }
 
@@ -72,7 +75,7 @@ export const COLUMNAS: { [T in NombreTabla]: (keyof Filas[T])[] } = {
   ],
   gym_sets: [
     'id', 'created_at', 'updated_at', 'deleted_at',
-    'workout_id', 'exercise_id', 'sort_order', 'weight', 'reps', 'seconds', 'done_at',
+    'workout_id', 'exercise_id', 'sort_order', 'weight', 'reps', 'seconds', 'warmup', 'done_at',
   ],
 };
 

@@ -13,16 +13,21 @@ Sin anuncios, sin rastreadores y sin nada que no sea apuntar tu entreno.
 
 ## Qué hace
 
-- **Rutinas**: crea las tuyas («Empuje», «Pierna»…) con los ejercicios en el orden en que los haces.
+- **Rutinas en rotación**: crea las tuyas («Empuje», «Pierna»…) y la pantalla de inicio te propone
+  la siguiente, la que hace más tiempo que no haces.
 - **Ejercicios propios**: no hay catálogo impuesto; tú creas los ejercicios y eliges cómo se apuntan:
   peso y repeticiones, solo repeticiones o tiempo.
-- **Una sola plantilla de registro** para todo: botones − / + grandes, «la última vez» en gris para
-  saber qué toca, y toca una serie para corregirla.
-- **Cronómetro de descanso** que arranca solo al guardar una serie (tiempo propio de cada ejercicio),
-  con ±15 s, vibración y pitido al acabar. Guarda la hora de fin, así no se pierde si cierras la app.
-- **Cronómetro** para ejercicios de tiempo (plancha, isométricos…).
-- **Historial** por entreno y por ejercicio, con mejor marca y 1RM estimado.
-- Claro / oscuro, kg / lb, exportar e importar una copia en JSON.
+- **Entreno guiado en una sola pantalla**: cada ejercicio con su tabla de series, ya rellenas con lo
+  que hiciste la última vez y con la columna «Anterior» para comparar. Cambias lo que haga falta y
+  marcas ✓.
+- **Récords al momento**: una serie que supera tu mejor marca anterior se marca como **PR**.
+- **Series de calentamiento**, que no cuentan para récords ni volumen.
+- **Descanso automático** al marcar cada serie (tiempo propio de cada ejercicio), con ±15 s,
+  vibración y pitido. Guarda la hora de fin, así no se pierde si cierras la app.
+- **Cronómetro** en la propia serie para ejercicios de tiempo (plancha, isométricos…).
+- **Progreso**: gráfica del 1RM estimado por ejercicio, mejor serie y mejor volumen; resumen de la
+  semana y del entreno al terminar.
+- La pantalla no se apaga mientras entrenas. Claro / oscuro, kg / lb, exportar e importar en JSON.
 
 ## Instalar
 

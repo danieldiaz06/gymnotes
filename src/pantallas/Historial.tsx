@@ -14,7 +14,7 @@ export function Historial() {
   const { unidad } = useAjustes();
   const resumenes = useConsulta(async () => {
     const m = new Map<string, Resumen>();
-    for (const s of await db.gym_sets.filter((x) => !x.deleted_at).toArray()) {
+    for (const s of await db.gym_sets.filter((x) => !x.deleted_at && !!x.done_at && !x.warmup).toArray()) {
       const r = m.get(s.workout_id) ?? { series: 0, volumen: 0 };
       r.series += 1;
       r.volumen += (s.weight ?? 0) * (s.reps ?? 0);

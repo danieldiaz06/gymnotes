@@ -135,6 +135,8 @@ export class MotorSync {
 export function aRemoto(tabla: NombreTabla, f: Record<string, unknown>) {
   const r: Record<string, unknown> = {};
   for (const c of COLUMNAS[tabla] as string[]) if (c !== 'updated_at') r[c] = f[c] ?? null;
+  // Filas creadas antes de existir la columna.
+  if (tabla === 'gym_sets') r.warmup = f.warmup === true;
   return r;
 }
 
@@ -143,6 +145,7 @@ function aLocal(tabla: NombreTabla, r: Record<string, unknown>) {
   for (const c of COLUMNAS[tabla] as string[]) f[c] = r[c] ?? null;
   // numeric llega como número o como texto según el cliente.
   if (tabla === 'gym_sets' && typeof f.weight === 'string') f.weight = Number(f.weight);
+  if (tabla === 'gym_sets') f.warmup = f.warmup === true;
   for (const c of ['exercise_ids']) if (c in f && !Array.isArray(f[c])) f[c] = [];
   return f;
 }

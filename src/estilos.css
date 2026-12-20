@@ -284,15 +284,6 @@ button.fila:active {
   margin: 0;
   font-size: 15px;
 }
-.serie .serie-valor {
-  flex: 1;
-  font-weight: 500;
-  font-size: 17px;
-}
-.serie.editando {
-  background: var(--marca-suave);
-}
-
 /* ---------- Botones ---------- */
 .boton {
   display: inline-flex;
@@ -356,54 +347,7 @@ button.fila:active {
   gap: 10px;
 }
 
-/* ---------- Entreno en curso ---------- */
-.en-curso {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 14px 16px;
-  margin-bottom: 24px;
-  border-radius: var(--radio);
-  background: var(--marca-suave);
-  text-align: left;
-}
-.en-curso-punto {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--marca);
-  animation: latido 1.6s ease-in-out infinite;
-}
-@keyframes latido {
-  50% {
-    opacity: 0.35;
-  }
-}
-.en-curso-texto {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.en-curso-texto span {
-  color: var(--secundario);
-  font-size: 14px;
-}
-.en-curso-ir {
-  color: var(--marca);
-  font-weight: 600;
-}
-
-/* ---------- Registro ---------- */
-.registro {
-  background: var(--tarjeta);
-  border-radius: 18px;
-  padding: 16px;
-  margin-bottom: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
+/* ---------- Campo con − y + ---------- */
 .paso {
   display: flex;
   flex-direction: column;
@@ -456,25 +400,6 @@ button.fila:active {
   height: 44px;
   font-size: 22px;
 }
-.nota-descanso {
-  margin: -6px 0 0;
-  text-align: center;
-  font-size: 13px;
-  color: var(--secundario);
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-}
-.cronometro {
-  margin: 0;
-  background: var(--fondo);
-}
-.cronometro.activo {
-  background: var(--marca);
-  color: #fff;
-}
-
 /* ---------- Marcas ---------- */
 .marcas {
   display: grid;
@@ -625,6 +550,26 @@ button.fila:active {
 }
 .lista-hoja {
   margin-top: 8px;
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  overflow: hidden;
+}
+.lista-hoja > button {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  text-align: left;
+  font-weight: 500;
+}
+.lista-hoja > button + button {
+  border-top: 1px solid var(--linea);
+}
+.lista-hoja > button:active {
+  background: var(--linea);
+}
+.hoja .marcas {
+  margin-bottom: 16px;
 }
 @keyframes aparecer {
   from {
@@ -830,4 +775,420 @@ button.fila:active {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Botón pequeño (cabecera) ---------- */
+.boton.pequeno {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  font-size: 15px;
+}
+.puntos svg {
+  stroke-width: 3.6;
+}
+.boton.con-icono {
+  color: inherit;
+}
+.boton.primario.con-icono {
+  color: var(--sobre-acento);
+}
+.boton.primario.con-icono svg {
+  fill: currentColor;
+}
+
+/* ---------- Tarjeta destacada (Inicio) ---------- */
+.destacada {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--tarjeta);
+  text-align: left;
+}
+.destacada .boton {
+  margin: 14px 0 0;
+}
+.destacada-etiqueta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--secundario);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.destacada-titulo {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.destacada-sub {
+  color: var(--secundario);
+  font-size: 14px;
+}
+.destacada-barra {
+  display: block;
+  height: 6px;
+  margin: 12px 0 4px;
+  border-radius: 3px;
+  background: var(--linea);
+  overflow: hidden;
+}
+.destacada-barra span {
+  display: block;
+  height: 100%;
+  background: var(--marca);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+.destacada-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--secundario);
+  font-size: 14px;
+}
+.destacada-boton {
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: var(--acento);
+  color: var(--sobre-acento);
+  font-weight: 600;
+  font-size: 15px;
+}
+.en-curso {
+  background: linear-gradient(160deg, var(--marca-suave), var(--tarjeta) 70%);
+}
+.en-curso .destacada-etiqueta {
+  color: var(--marca);
+}
+.punto-vivo {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--marca);
+  animation: latido 1.6s ease-in-out infinite;
+}
+@keyframes latido {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- Semana ---------- */
+.semana {
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+}
+.semana-dias {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+.semana-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secundario);
+}
+.semana-punto {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed color-mix(in srgb, var(--secundario) 45%, transparent);
+}
+.semana-dia.hoy {
+  color: var(--texto);
+}
+.semana-dia.hoy .semana-punto {
+  border: 1.5px solid var(--texto);
+}
+.semana-dia.hecho .semana-punto {
+  border: 0;
+  background: var(--marca);
+  color: #fff;
+}
+.semana-datos {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linea);
+  font-size: 13px;
+  color: var(--secundario);
+}
+.semana-datos strong {
+  color: var(--texto);
+  font-size: 15px;
+}
+
+/* ---------- Entreno: progreso ---------- */
+.progreso {
+  margin: -8px 0 20px;
+}
+.progreso-barra {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--linea);
+  overflow: hidden;
+}
+.progreso-barra div {
+  height: 100%;
+  background: var(--marca);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+.progreso-texto {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--secundario);
+}
+
+/* ---------- Entreno: tarjeta de ejercicio y tabla de series ---------- */
+.ejercicio {
+  margin: 0 0 16px;
+  padding: 6px 0 4px;
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+}
+.ejercicio-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 0 16px;
+}
+.ejercicio-cab h2 {
+  font-size: 17px;
+  margin: 8px 0;
+}
+.ejercicio-nombre {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--marca);
+  text-align: left;
+  padding: 8px 0;
+}
+.ejercicio-nota {
+  margin: -4px 16px 6px;
+  font-size: 13px;
+  color: var(--secundario);
+}
+.tabla {
+  --columnas: 34px minmax(0, 1fr) 72px 60px 44px;
+  padding: 0 8px;
+}
+.tabla-reps,
+.tabla-time {
+  --columnas: 34px minmax(0, 1fr) 96px 44px;
+}
+.tabla-cab,
+.serie-fila {
+  display: grid;
+  grid-template-columns: var(--columnas);
+  align-items: center;
+  gap: 6px;
+}
+.tabla-cab {
+  padding: 4px 4px 6px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--secundario);
+}
+.tabla-cab span {
+  text-align: center;
+}
+.tabla-cab span:nth-child(2) {
+  text-align: left;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.serie-fila {
+  min-height: 46px;
+  padding: 3px 4px;
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+.serie-fila.hecha {
+  background: var(--marca-suave);
+}
+.serie-num {
+  height: 30px;
+  border-radius: 8px;
+  font-weight: 650;
+  font-size: 15px;
+  background: var(--linea);
+}
+.serie-fila.hecha .serie-num {
+  background: transparent;
+}
+.calentamiento .serie-num {
+  color: var(--marca);
+}
+.serie-anterior {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-size: 14px;
+  color: var(--secundario);
+}
+.serie-anterior:disabled {
+  opacity: 1;
+}
+.campo-serie {
+  width: 100%;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--fondo);
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.campo-serie::placeholder {
+  color: var(--secundario);
+  opacity: 0.55;
+  font-weight: 500;
+}
+.campo-serie:focus {
+  outline: 2px solid var(--marca);
+  outline-offset: 0;
+}
+.serie-fila.hecha .campo-serie {
+  background: transparent;
+}
+.campo-tiempo {
+  position: relative;
+}
+.campo-tiempo .campo-serie {
+  padding-right: 26px;
+}
+.crono {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--linea);
+}
+.crono svg {
+  fill: currentColor;
+  stroke: none;
+}
+.campo-crono {
+  height: 34px;
+  border-radius: 8px;
+  background: var(--marca);
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.serie-check {
+  justify-self: end;
+  width: 36px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--linea);
+  color: var(--secundario);
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+.serie-check:active {
+  transform: scale(0.92);
+}
+.serie-fila.hecha .serie-check {
+  background: var(--marca);
+  color: #fff;
+}
+.serie-check svg {
+  stroke-width: 2.6;
+}
+.pr {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--marca);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.anadir-serie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(100% - 16px);
+  margin: 6px 8px 6px;
+  min-height: 38px;
+  border-radius: 10px;
+  background: var(--linea);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- Gráfica ---------- */
+.grafica {
+  padding: 14px 16px 10px;
+}
+.grafica svg {
+  display: block;
+  width: 100%;
+  height: 120px;
+  overflow: visible;
+}
+.grafica-datos {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--secundario);
+}
+.grafica-datos strong {
+  color: var(--texto);
+  font-size: 17px;
+  margin-right: 4px;
+}
+.grafica-eje {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--secundario);
+}
+
+.enlace.peligro-texto {
+  color: var(--rojo);
 }

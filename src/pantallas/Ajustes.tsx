@@ -99,15 +99,11 @@ export function Ajustes() {
           <span class="etiqueta">Unidad de peso</span>
           <div class="segmentos">
             {(['kg', 'lb'] as const).map((u) => (
-              <button key={u} class={a.unidad === u ? 'activo' : ''} aria-pressed={a.unidad === u} onClick={() => guardarAjustes({ unidad: u, pasoPeso: u === 'kg' ? 2.5 : 5 })}>
+              <button key={u} class={a.unidad === u ? 'activo' : ''} aria-pressed={a.unidad === u} onClick={() => guardarAjustes({ unidad: u })}>
                 {u}
               </button>
             ))}
           </div>
-        </div>
-        <div class="fila columna">
-          <Paso etiqueta={`salto de peso (${a.unidad})`} valor={a.pasoPeso} paso={0.5} decimales
-            cambiar={(x) => guardarAjustes({ pasoPeso: Math.max(0.5, x) })} />
         </div>
         <div class="fila columna">
           <Paso etiqueta="descanso para ejercicios nuevos" valor={a.descanso} paso={15} formato={mmss}

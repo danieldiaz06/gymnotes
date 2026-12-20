@@ -57,6 +57,41 @@ export async function crearRutina(name: string) {
 }
 
 // ---------- Entrenamientos ----------
+type Valores = Pick<Serie, 'weight' | 'reps' | 'seconds' | 'warmup'>;
+
+/** Las series de la última vez que se hizo el ejercicio (para planificar las de hoy). */
+async function ultimaVez(exerciseId: string, excluir?: string): Promise<Valores[]> {
+  const series = await db.gym_sets
+    .where('exercise_id')
+    .equals(exerciseId)
+    .filter((s) => !s.deleted_at && !!s.done_at && s.workout_id !== excluir)
+    .toArray();
+  if (series.length === 0) return [];
+  const entrenos = await db.gym_workouts.bulkGet([...new Set(series.map((s) => s.workout_id))]);
+  const vivos = entrenos.filter((w) => w && !w.deleted_at).sort((a, b) => b!.started_at.localeCompare(a!.started_at));
+  const ultimo = vivos[0];
+  if (!ultimo) return [];
+  return series
+    .filter((s) => s.workout_id === ultimo.id)
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((s) => ({ weight: s.weight, reps: s.reps, seconds: s.seconds, warmup: s.warmup === true }));
+}
+
+/** Planifica las series de un ejercicio en un entreno: las de la última vez, o una vacía. */
+async function planificar(workoutId: string, exerciseId: string, desde = 0) {
+  const previas = await ultimaVez(exerciseId, workoutId);
+  const plan = previas.length ? previas : [{ weight: null, reps: null, seconds: null, warmup: false }];
+  for (const [i, v] of plan.entries()) {
+    await guardar('gym_sets', nuevoId(), {
+      workout_id: workoutId,
+      exercise_id: exerciseId,
+      sort_order: desde + i,
+      ...v,
+      done_at: null,
+    } satisfies Partial<Serie>);
+  }
+}
+
 export async function empezarEntreno(rutina?: Rutina) {
   const id = nuevoId();
   await guardar('gym_workouts', id, {
@@ -67,33 +102,68 @@ export async function empezarEntreno(rutina?: Rutina) {
     finished_at: null,
     notes: '',
   } satisfies Partial<Entreno>);
+  for (const e of rutina?.exercise_ids ?? []) await planificar(id, e);
   return id;
 }
 
-export const terminarEntreno = (id: string) => guardar('gym_workouts', id, { finished_at: ahora() });
+/** Termina el entreno y descarta las series planificadas que no se hicieron. */
+export async function terminarEntreno(id: string) {
+  const sinHacer = await db.gym_sets.where('workout_id').equals(id).filter((s) => !s.deleted_at && !s.done_at).toArray();
+  for (const s of sinHacer) await borrar('gym_sets', s.id);
+  await guardar('gym_workouts', id, { finished_at: ahora() });
+}
 
 export async function anadirAEntreno(entreno: Entreno, exerciseId: string) {
   if (entreno.exercise_ids.includes(exerciseId)) return;
   await guardar('gym_workouts', entreno.id, { exercise_ids: [...entreno.exercise_ids, exerciseId] });
+  await planificar(entreno.id, exerciseId);
+}
+
+export async function quitarDeEntreno(entreno: Entreno, exerciseId: string) {
+  const suyas = await db.gym_sets
+    .where('workout_id')
+    .equals(entreno.id)
+    .filter((s) => s.exercise_id === exerciseId && !s.deleted_at)
+    .toArray();
+  for (const s of suyas) await borrar('gym_sets', s.id);
+  await guardar('gym_workouts', entreno.id, { exercise_ids: entreno.exercise_ids.filter((x) => x !== exerciseId) });
+}
+
+export async function moverEnEntreno(entreno: Entreno, exerciseId: string, paso: -1 | 1) {
+  const ids = [...entreno.exercise_ids];
+  const i = ids.indexOf(exerciseId);
+  const j = i + paso;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]];
+  await guardar('gym_workouts', entreno.id, { exercise_ids: ids });
 }
 
 // ---------- Series ----------
-export async function anadirSerie(workoutId: string, exerciseId: string, v: Pick<Serie, 'weight' | 'reps' | 'seconds'>) {
+/** Añade una serie planificada copiando los valores de la última del ejercicio. */
+export async function anadirSerie(workoutId: string, exerciseId: string) {
+  const suyas = (
+    await db.gym_sets
+      .where('workout_id')
+      .equals(workoutId)
+      .filter((s) => s.exercise_id === exerciseId && !s.deleted_at)
+      .toArray()
+  ).sort((a, b) => a.sort_order - b.sort_order);
+  const ultima = suyas[suyas.length - 1];
   const id = nuevoId();
-  const previas = await db.gym_sets
-    .where('workout_id')
-    .equals(workoutId)
-    .filter((s) => s.exercise_id === exerciseId && !s.deleted_at)
-    .count();
   await guardar('gym_sets', id, {
     workout_id: workoutId,
     exercise_id: exerciseId,
-    sort_order: previas,
-    ...v,
-    done_at: ahora(),
+    sort_order: (ultima?.sort_order ?? -1) + 1,
+    weight: ultima?.weight ?? null,
+    reps: ultima?.reps ?? null,
+    seconds: ultima?.seconds ?? null,
+    warmup: false,
+    done_at: null,
   } satisfies Partial<Serie>);
   return id;
 }
+
+export const marcarSerie = (id: string, hecha: boolean) => guardar('gym_sets', id, { done_at: hecha ? ahora() : null });
 
 // ---------- Ajustes de este dispositivo (no se sincronizan) ----------
 export type Apariencia = 'sistema' | 'claro' | 'oscuro';
@@ -101,9 +171,8 @@ export interface Ajustes {
   unidad: 'kg' | 'lb';
   descanso: number;
   apariencia: Apariencia;
-  pasoPeso: number;
 }
-const AJUSTES_POR_DEFECTO: Ajustes = { unidad: 'kg', descanso: 90, apariencia: 'sistema', pasoPeso: 2.5 };
+const AJUSTES_POR_DEFECTO: Ajustes = { unidad: 'kg', descanso: 90, apariencia: 'sistema' };
 
 export function leerAjustes(): Ajustes {
   try {
