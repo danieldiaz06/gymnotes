@@ -4,7 +4,7 @@
 
 <p align="center">A minimalist gym log: your routines, your exercises, your sets and your rest.</p>
 
-<p align="center"><a href="README.md">Leer en español</a></p>
+<p align="center"><a href="https://gymnotes-xi.vercel.app"><b>Open GymNotes</b></a> · <a href="README.md">Leer en español</a></p>
 
 Installable web app (PWA) for iPhone, Android and desktop. It works **offline** and, once you sign in,
 **syncs** across devices through the same [server](https://github.com/danieldiaz06/servidor) (Supabase)
@@ -19,6 +19,11 @@ as my Calendar, Reminders and Notes apps. No ads, no trackers. The interface is 
   It stores the end time, so closing the app doesn't lose it.
 - **Stopwatch** for timed exercises, **history** per workout and per exercise, best set and estimated 1RM.
 - Light / dark, kg / lb, JSON export and import.
+
+## Install
+
+Open [gymnotes-xi.vercel.app](https://gymnotes-xi.vercel.app). On iPhone (Safari): Share → **Add to Home Screen**.
+On Android (Chrome): menu → **Install app**. On desktop (Chrome / Edge): the install icon in the address bar.
 
 ## How it's built
 

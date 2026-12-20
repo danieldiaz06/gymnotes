@@ -4,7 +4,7 @@
 
 <p align="center">Registro de gimnasio minimalista: tus rutinas, tus ejercicios, tus series y el descanso.</p>
 
-<p align="center"><a href="README.en.md">Read in English</a></p>
+<p align="center"><a href="https://gymnotes-xi.vercel.app"><b>Abrir GymNotes</b></a> · <a href="README.en.md">Read in English</a></p>
 
 App web instalable (PWA) para iPhone, Android y ordenador. Funciona **sin conexión** y,
 si entras con tu cuenta, se **sincroniza** entre dispositivos a través del mismo
@@ -26,7 +26,7 @@ Sin anuncios, sin rastreadores y sin nada que no sea apuntar tu entreno.
 
 ## Instalar
 
-1. Abre la web en el navegador del móvil.
+1. Abre [gymnotes-xi.vercel.app](https://gymnotes-xi.vercel.app) en el navegador del móvil.
 2. iPhone (Safari): Compartir → **Añadir a pantalla de inicio**. Android (Chrome): menú → **Instalar app**.
 3. En el ordenador (Chrome / Edge): el icono de instalar en la barra de direcciones.
 
