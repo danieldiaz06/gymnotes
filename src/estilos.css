@@ -1192,3 +1192,82 @@ button.fila:active {
 .enlace.peligro-texto {
   color: var(--rojo);
 }
+
+/* ---------- Aviso con «Deshacer» ---------- */
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: calc(100% - 24px);
+  max-width: 520px;
+  margin: 0 0 8px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 14px;
+  background: var(--texto);
+  color: var(--fondo);
+  font-size: 15px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  animation: subir 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.aviso span {
+  flex: 1;
+}
+.aviso-boton {
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--marca);
+  font-weight: 700;
+}
+
+.serie-fila.actual {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--marca) 55%, transparent);
+}
+.serie-fila.actual .serie-check {
+  background: color-mix(in srgb, var(--marca) 22%, var(--linea));
+  color: var(--marca);
+}
+.notas-entreno {
+  margin: 0 0 16px;
+}
+
+/* ---------- Actividad (Historial) ---------- */
+.actividad {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 14px;
+}
+.actividad-col {
+  display: grid;
+  gap: 4px;
+}
+.actividad-dia {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--linea);
+}
+.actividad-dia.hecho {
+  background: var(--marca);
+}
+.actividad-dia.futuro {
+  background: transparent;
+}
+
+.grafica-modos {
+  padding-bottom: 0;
+}
+.rep-max {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.rep-max span {
+  color: var(--secundario);
+  font-size: 13px;
+}
+
+.abajo > .aviso:last-child {
+  padding-bottom: 10px;
+  margin-bottom: calc(16px + env(safe-area-inset-bottom));
+}

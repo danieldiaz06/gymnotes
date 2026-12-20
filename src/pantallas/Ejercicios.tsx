@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
-import { db, type Tipo } from '../datos/db';
-import { ejercicios, mejorSerie, sesionesDe, unaRM, valorMarca, volumen } from '../datos/consultas';
+import { db, type Serie, type Tipo } from '../datos/db';
+import { ejercicios, mejorSerie, sesionesDe, unaRM, valorMarca, volumen, type Sesion } from '../datos/consultas';
 import { borrar, guardar } from '../datos/repo';
 import { Cabecera, confirmar, Fila, Grupo, Icono, Paso, Vacio } from '../ui/componentes';
 import { dia, diaCorto, mmss, NOMBRE_TIPO, numero, serieTexto } from '../ui/formato';
@@ -47,6 +47,7 @@ export function Ejercicio({ id }: { id: string }) {
   const e = useConsulta(() => db.gym_exercises.get(id), [id]);
   const sesiones = useConsulta(() => sesionesDe(id), [id]) ?? [];
   const { unidad } = useAjustes();
+  const [modo, setModo] = useState<'rm' | 'peso' | 'volumen'>('rm');
 
   if (e === undefined) return <main class="pantalla" />;
   if (!e || e.deleted_at) {
@@ -62,11 +63,20 @@ export function Ejercicio({ id }: { id: string }) {
   const mejor = mejorSerie(e, todas);
   const rm = e.kind === 'weight_reps' && todas.length ? Math.max(...todas.map(unaRM)) : 0;
   const maxVol = e.kind === 'weight_reps' ? Math.max(0, ...sesiones.map((x) => volumen(x.series))) : 0;
+  const conPeso = e.kind === 'weight_reps';
+  const vista = conPeso ? modo : 'rm';
+  const valorSesion = (series: Serie[]) => {
+    const validas = series.filter((s) => !s.warmup);
+    if (vista === 'peso') return Math.max(0, ...validas.map((s) => s.weight ?? 0));
+    if (vista === 'volumen') return volumen(series);
+    return Math.max(0, ...validas.map((s) => valorMarca(e.kind, s)));
+  };
   const puntos = sesiones
     .slice(0, 20)
     .reverse()
-    .map((x) => ({ fecha: x.entreno.started_at, v: Math.max(0, ...x.series.filter((s) => !s.warmup).map((s) => valorMarca(e.kind, s))) }))
+    .map((x) => ({ fecha: x.entreno.started_at, v: valorSesion(x.series) }))
     .filter((x) => x.v > 0);
+  const repMax = conPeso ? recordsPorReps(sesiones) : [];
 
   return (
     <main class="pantalla">
@@ -112,8 +122,28 @@ export function Ejercicio({ id }: { id: string }) {
       )}
 
       {puntos.length >= 2 && (
-        <Grupo titulo={e.kind === 'weight_reps' ? `Progreso · 1RM estimado (${unidad})` : e.kind === 'reps' ? 'Progreso · más repeticiones' : 'Progreso · más tiempo'}>
+        <Grupo titulo={conPeso ? `Progreso (${unidad})` : e.kind === 'reps' ? 'Progreso · más repeticiones' : 'Progreso · más tiempo'}>
+          {conPeso && (
+            <div class="fila columna grafica-modos">
+              <div class="segmentos" role="radiogroup" aria-label="Qué mostrar">
+                {([['rm', '1RM estimado'], ['peso', 'Peso máximo'], ['volumen', 'Volumen']] as const).map(([m, t]) => (
+                  <button key={m} role="radio" aria-checked={modo === m} class={modo === m ? 'activo' : ''} onClick={() => setModo(m)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <Grafica puntos={puntos} formato={e.kind === 'time' ? mmss : (v) => numero(Math.round(v * 10) / 10)} />
+        </Grupo>
+      )}
+
+      {repMax.length > 0 && (
+        <Grupo titulo="Récords por repeticiones">
+          {repMax.map((r) => (
+            <Fila key={r.reps} titulo={`${r.reps} ${r.reps === 1 ? 'rep' : 'reps'}`}
+              derecha={<span class="rep-max"><strong>{numero(r.peso)} {unidad}</strong><span>{diaCorto(r.fecha)}</span></span>} />
+          ))}
         </Grupo>
       )}
 
@@ -192,4 +222,25 @@ function Grafica({ puntos, formato }: { puntos: { fecha: string; v: number }[]; 
       </div>
     </div>
   );
+}
+
+const REPS = [1, 3, 5, 8, 10, 12];
+
+/** Mejor peso levantado al menos N repeticiones (sin calentamientos). */
+function recordsPorReps(sesiones: Sesion[]) {
+  const r: { reps: number; peso: number; fecha: string }[] = [];
+  // De más a menos reps: si un peso ya sale con más repeticiones, no se repite con menos.
+  for (const n of [...REPS].reverse()) {
+    let mejor: { peso: number; fecha: string } | null = null;
+    for (const { entreno, series } of sesiones) {
+      for (const s of series) {
+        if (s.warmup || (s.reps ?? 0) < n || !s.weight) continue;
+        if (!mejor || s.weight > mejor.peso || (s.weight === mejor.peso && entreno.started_at < mejor.fecha)) {
+          mejor = { peso: s.weight, fecha: entreno.started_at };
+        }
+      }
+    }
+    if (mejor && !r.some((x) => x.peso >= mejor!.peso)) r.push({ reps: n, ...mejor });
+  }
+  return r.reverse();
 }

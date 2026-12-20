@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { registerSW } from 'virtual:pwa-register';
 import { iniciarServidor } from './datos/servidor';
-import { BarraDescanso, Confirmador, Pestanas } from './ui/componentes';
+import { Avisos, BarraDescanso, Confirmador, Pestanas } from './ui/componentes';
 import { useAjustes, useRuta } from './ui/ganchos';
 import { Ajustes } from './pantallas/Ajustes';
 import { Ejercicio, Ejercicios } from './pantallas/Ejercicios';
@@ -61,6 +61,7 @@ function App() {
     <>
       {pantalla}
       <div class="abajo">
+        <Avisos />
         <BarraDescanso />
         {pestana !== null && <Pestanas actual={pestana} />}
       </div>

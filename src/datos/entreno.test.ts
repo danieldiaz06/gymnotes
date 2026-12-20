@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db, TABLAS } from './db';
 import { mapaEjercicios, recordsDe, seriesDe, siguienteRutina } from './consultas';
-import { anadirSerie, crearEjercicio, crearRutina, empezarEntreno, guardar, marcarSerie, terminarEntreno } from './repo';
+import { anadirSerie, crearEjercicio, crearRutina, empezarEntreno, guardar, marcarSerie, quitarDeEntreno, terminarEntreno } from './repo';
 
 beforeEach(async () => {
   for (const t of TABLAS) await db.tabla(t).clear();
@@ -88,5 +88,18 @@ describe('entreno', () => {
     await marcarSerie(s.id, true);
     const rec = await recordsDe((await db.gym_workouts.get(w2))!, await seriesDe(w2), mapa);
     expect([...rec]).toEqual([s.id]);
+  });
+
+  it('quitar un ejercicio se puede deshacer y vuelve a su sitio', async () => {
+    const a = await crearEjercicio('A');
+    const b = await crearEjercicio('B');
+    const c = await crearEjercicio('C');
+    const w = await empezarEntreno(await rutina('R', [a, b, c]));
+    const deshacer = await quitarDeEntreno((await db.gym_workouts.get(w))!, b);
+    expect((await db.gym_workouts.get(w))!.exercise_ids).toEqual([a, c]);
+    expect((await seriesDe(w)).some((s) => s.exercise_id === b)).toBe(false);
+    await deshacer();
+    expect((await db.gym_workouts.get(w))!.exercise_ids).toEqual([a, b, c]);
+    expect((await seriesDe(w)).filter((s) => s.exercise_id === b)).toHaveLength(1);
   });
 });

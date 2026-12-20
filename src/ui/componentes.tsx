@@ -203,6 +203,45 @@ export function Paso(p: {
   );
 }
 
+// ---------- Aviso con «Deshacer» ----------
+interface AvisoDatos {
+  texto: string;
+  deshacer?: () => void | Promise<void>;
+  n: number;
+}
+let ponerAviso: ((a: AvisoDatos | null) => void) | null = null;
+let cuenta = 0;
+/** Aviso breve abajo; si se pasa `deshacer`, ofrece el botón durante unos segundos. */
+export function avisar(texto: string, deshacer?: () => void | Promise<void>) {
+  ponerAviso?.({ texto, deshacer, n: ++cuenta });
+}
+export function Avisos() {
+  const [a, setA] = useState<AvisoDatos | null>(null);
+  useEffect(() => {
+    ponerAviso = setA;
+    return () => (ponerAviso = null);
+  }, []);
+  useEffect(() => {
+    if (!a) return;
+    const t = setTimeout(() => setA((x) => (x?.n === a.n ? null : x)), 6000);
+    return () => clearTimeout(t);
+  }, [a]);
+  if (!a) return null;
+  return (
+    <div class="aviso" role="status" key={a.n}>
+      <span>{a.texto}</span>
+      {a.deshacer && (
+        <button class="aviso-boton" onClick={async () => {
+          setA(null);
+          await a.deshacer!();
+        }}>
+          Deshacer
+        </button>
+      )}
+    </div>
+  );
+}
+
 // ---------- Barra del descanso ----------
 export function BarraDescanso() {
   const [d, setD] = useState<Descanso | null>(descansoActual());

@@ -41,6 +41,9 @@ export async function guardar<T extends NombreTabla>(
 /** Borrado lógico (se sincroniza como un cambio más). */
 export const borrar = (tabla: NombreTabla, id: string) => guardar(tabla, id, { deleted_at: ahora() });
 
+/** Deshace un borrado lógico. */
+export const restaurar = (tabla: NombreTabla, id: string) => guardar(tabla, id, { deleted_at: null });
+
 // ---------- Ejercicios ----------
 export async function crearEjercicio(name: string, kind: Tipo = 'weight_reps', rest_seconds = descansoPorDefecto()) {
   const id = nuevoId();
@@ -119,14 +122,24 @@ export async function anadirAEntreno(entreno: Entreno, exerciseId: string) {
   await planificar(entreno.id, exerciseId);
 }
 
+/** Quita un ejercicio y sus series. Devuelve una función que lo deshace. */
 export async function quitarDeEntreno(entreno: Entreno, exerciseId: string) {
   const suyas = await db.gym_sets
     .where('workout_id')
     .equals(entreno.id)
     .filter((s) => s.exercise_id === exerciseId && !s.deleted_at)
     .toArray();
+  const pos = entreno.exercise_ids.indexOf(exerciseId);
   for (const s of suyas) await borrar('gym_sets', s.id);
   await guardar('gym_workouts', entreno.id, { exercise_ids: entreno.exercise_ids.filter((x) => x !== exerciseId) });
+  return async () => {
+    for (const s of suyas) await guardar('gym_sets', s.id, { deleted_at: null });
+    const w = await db.gym_workouts.get(entreno.id);
+    if (!w || w.exercise_ids.includes(exerciseId)) return;
+    const ids = [...w.exercise_ids];
+    ids.splice(pos < 0 ? ids.length : Math.min(pos, ids.length), 0, exerciseId);
+    await guardar('gym_workouts', entreno.id, { exercise_ids: ids });
+  };
 }
 
 export async function moverEnEntreno(entreno: Entreno, exerciseId: string, paso: -1 | 1) {

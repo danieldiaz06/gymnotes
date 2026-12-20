@@ -25,8 +25,9 @@ Sin anuncios, sin rastreadores y sin nada que no sea apuntar tu entreno.
 - **Descanso automático** al marcar cada serie (tiempo propio de cada ejercicio), con ±15 s,
   vibración y pitido. Guarda la hora de fin, así no se pierde si cierras la app.
 - **Cronómetro** en la propia serie para ejercicios de tiempo (plancha, isométricos…).
-- **Progreso**: gráfica del 1RM estimado por ejercicio, mejor serie y mejor volumen; resumen de la
-  semana y del entreno al terminar.
+- **Progreso**: gráfica por ejercicio (1RM estimado, peso máximo o volumen), récords por
+  repeticiones, resumen de la semana, racha de semanas y cuadrícula de actividad.
+- **Deshacer** al borrar una serie o quitar un ejercicio, y notas en cada entreno.
 - La pantalla no se apaga mientras entrenas. Claro / oscuro, kg / lb, exportar e importar en JSON.
 
 ## Instalar

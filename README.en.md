@@ -21,8 +21,9 @@ as my Calendar, Reminders and Notes apps. No ads, no trackers. The interface is 
 - **Automatic rest timer** on each tick (per-exercise duration), ±15 s, vibration and a beep.
   It stores the end time, so closing the app doesn't lose it.
 - **In-row stopwatch** for timed exercises.
-- **Progress**: estimated 1RM chart per exercise, best set and best volume; weekly summary and a
-  summary when you finish.
+- **Progress**: per-exercise chart (estimated 1RM, top weight or volume), rep records, weekly summary,
+  week streak and an activity grid.
+- **Undo** when deleting a set or removing an exercise, plus notes on each workout.
 - Keeps the screen awake while training. Light / dark, kg / lb, JSON export and import.
 
 ## Install

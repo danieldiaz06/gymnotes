@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { db, type Ejercicio, type Entreno as TEntreno, type Serie } from '../datos/db';
 import { hecha, mapaEjercicios, recordsDe, seriesDe, sesionesDe, volumen } from '../datos/consultas';
 import {
-  anadirAEntreno, anadirSerie, borrar, guardar, marcarSerie, moverEnEntreno, quitarDeEntreno, terminarEntreno,
+  anadirAEntreno, anadirSerie, borrar, guardar, marcarSerie, moverEnEntreno, quitarDeEntreno, restaurar, terminarEntreno,
 } from '../datos/repo';
-import { Cabecera, confirmar, Hoja, Icono, Vacio } from '../ui/componentes';
+import { avisar, Cabecera, confirmar, Hoja, Icono, Vacio } from '../ui/componentes';
 import { empezarDescanso, pararDescanso, prepararSonido } from '../ui/descanso';
 import { dia, duracion, hora, mmss, numero, serieTexto } from '../ui/formato';
 import { ir, useAjustes, useConsulta, useTic } from '../ui/ganchos';
@@ -84,6 +84,10 @@ export function Entreno({ id }: { id: string }) {
     .filter((x, i, a) => a.indexOf(x) === i);
   const hechas = series.filter(hecha);
   const vol = volumen(series);
+  // La serie que toca: la primera sin hacer, en el orden de los ejercicios.
+  const actual = terminado
+    ? undefined
+    : ids.flatMap((eid) => series.filter((s) => s.exercise_id === eid)).find((s) => !s.done_at)?.id;
 
   const terminar = async () => {
     if (hechas.length === 0) {
@@ -148,12 +152,17 @@ export function Entreno({ id }: { id: string }) {
           workoutId={id}
           opciones={() => setOpcionesEj(eid)}
           opcionesSerie={setOpcionesSerie}
+          actual={actual}
         />
       ))}
 
       <button class="boton ancho con-icono" onClick={() => setElegir(true)}>
         <Icono n="mas" tam={18} /> Añadir ejercicio
       </button>
+
+      <textarea class="campo notas notas-entreno" rows={2} placeholder="Notas del entreno (cómo te has sentido, molestias…)"
+        value={w.notes} aria-label="Notas del entreno"
+        onChange={(e) => guardar('gym_workouts', id, { notes: (e.target as HTMLTextAreaElement).value })} />
 
       {!terminado && (
         <>
@@ -196,10 +205,10 @@ export function Entreno({ id }: { id: string }) {
           )}
           <button class="peligro-texto" onClick={async () => {
             const e = opcionesEj!;
+            const nombre = ejOpciones?.name ?? 'Ejercicio';
             setOpcionesEj(null);
-            if (await confirmar(`Se quitará «${ejOpciones?.name ?? 'el ejercicio'}» de este entreno con sus series.`, 'Quitar')) {
-              await quitarDeEntreno(w, e);
-            }
+            const deshacer = await quitarDeEntreno(w, e);
+            avisar(`${nombre} quitado del entreno`, deshacer);
           }}>
             Quitar del entreno
           </button>
@@ -215,8 +224,10 @@ export function Entreno({ id }: { id: string }) {
             {opcionesSerie?.warmup ? 'Marcar como serie normal' : 'Marcar como calentamiento'}
           </button>
           <button class="peligro-texto" onClick={async () => {
-            await borrar('gym_sets', opcionesSerie!.id);
+            const sid = opcionesSerie!.id;
             setOpcionesSerie(null);
+            await borrar('gym_sets', sid);
+            avisar('Serie eliminada', () => restaurar('gym_sets', sid));
           }}>
             Eliminar serie
           </button>
@@ -256,6 +267,7 @@ function TarjetaEjercicio(p: {
   workoutId: string;
   opciones: () => void;
   opcionesSerie: (s: Serie) => void;
+  actual?: string;
 }) {
   const { e } = p;
   if (!e) {
@@ -288,7 +300,7 @@ function TarjetaEjercicio(p: {
           if (!s.warmup) n++;
           return (
             <FilaSerie key={s.id} s={s} etiqueta={s.warmup ? 'C' : String(n)} e={e} anterior={p.anteriores[i]}
-              pr={p.records.has(s.id)} unidad={p.unidad} opciones={() => p.opcionesSerie(s)} />
+              pr={p.records.has(s.id)} unidad={p.unidad} opciones={() => p.opcionesSerie(s)} actual={p.actual === s.id} />
           );
         })}
       </div>
@@ -299,7 +311,8 @@ function TarjetaEjercicio(p: {
   );
 }
 
-function FilaSerie({ s, etiqueta, e, anterior, pr, unidad, opciones }: {
+function FilaSerie({ s, etiqueta, e, anterior, pr, unidad, opciones, actual }: {
+  actual: boolean;
   s: Serie;
   etiqueta: string;
   e: Ejercicio;
@@ -311,6 +324,22 @@ function FilaSerie({ s, etiqueta, e, anterior, pr, unidad, opciones }: {
   const [crono, setCrono] = useState<number | null>(null);
   useTic(crono ? 250 : 60_000);
   const hechaYa = !!s.done_at;
+  const fila = useRef<HTMLDivElement>(null);
+  const primera = useRef(true);
+  // Al pasar a ser la serie que toca (después de marcar la anterior), se acerca a la vista.
+  useEffect(() => {
+    if (primera.current) {
+      primera.current = false;
+      return;
+    }
+    if (!actual || !fila.current) return;
+    const r = fila.current.getBoundingClientRect();
+    const abajo = window.innerHeight - 170;
+    if (r.top < 70 || r.bottom > abajo) {
+      const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollBy({ top: r.top - abajo / 2, behavior: quieto ? 'auto' : 'smooth' });
+    }
+  }, [actual]);
 
   const poner = (cambios: Partial<Serie>) => guardar('gym_sets', s.id, cambios);
 
@@ -328,7 +357,7 @@ function FilaSerie({ s, etiqueta, e, anterior, pr, unidad, opciones }: {
   };
 
   return (
-    <div class={`serie-fila ${hechaYa ? 'hecha' : ''} ${s.warmup ? 'calentamiento' : ''}`}>
+    <div ref={fila} class={`serie-fila ${hechaYa ? 'hecha' : ''} ${s.warmup ? 'calentamiento' : ''} ${actual ? 'actual' : ''}`}>
       <button class="serie-num" aria-label={`Opciones de la serie ${etiqueta}`} onClick={opciones}>{etiqueta}</button>
       <button class="serie-anterior" disabled={!anterior} onClick={() =>
         anterior && poner({ weight: anterior.weight, reps: anterior.reps, seconds: anterior.seconds })}>
