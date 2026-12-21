@@ -16,6 +16,8 @@ as my Calendar, Reminders and Notes apps. No ads, no trackers. The interface is 
 
 - **Rotating routines**: the home screen suggests the next one, the routine you haven't done for longest.
 - **Your own exercises**: no built-in catalogue. Each one is logged as weight × reps, reps only or time.
+- **Colour-coded categories**: each exercise is strength, warm-up or isometric, and shows its colour
+  (orange, teal or violet) in the workout and in routines, so each block stands out.
 - **Guided workout on one screen**: every exercise with its set table, pre-filled from last time,
   plus a "Previous" column. Adjust and tick ✓.
 - **Live PRs**: a set that beats your previous best is flagged as **PR**.

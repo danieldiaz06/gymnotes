@@ -19,6 +19,8 @@ Sin anuncios, sin rastreadores y sin nada que no sea apuntar tu entreno.
   la siguiente, la que hace más tiempo que no haces.
 - **Ejercicios propios**: no hay catálogo impuesto; tú creas los ejercicios y eliges cómo se apuntan:
   peso y repeticiones, solo repeticiones o tiempo.
+- **Categorías con color**: cada ejercicio es de fuerza, calentamiento o isométrico, y en el entreno
+  y en las rutinas lleva su color (naranja, verde azulado o violeta) para distinguir cada bloque.
 - **Entreno guiado en una sola pantalla**: cada ejercicio con su tabla de series, ya rellenas con lo
   que hiciste la última vez y con la columna «Anterior» para comparar. Cambias lo que haga falta y
   marcas ✓.
