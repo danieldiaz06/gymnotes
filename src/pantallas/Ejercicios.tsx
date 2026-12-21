@@ -1,9 +1,9 @@
 import { useState } from 'preact/hooks';
-import { db, type Serie, type Tipo } from '../datos/db';
+import { db, type Categoria, type Serie, type Tipo } from '../datos/db';
 import { ejercicios, mejorSerie, sesionesDe, unaRM, valorMarca, volumen, type Sesion } from '../datos/consultas';
 import { borrar, guardar } from '../datos/repo';
 import { Cabecera, confirmar, Fila, Grupo, Icono, Paso, Vacio } from '../ui/componentes';
-import { dia, diaCorto, mmss, NOMBRE_TIPO, numero, serieTexto } from '../ui/formato';
+import { categoria, dia, diaCorto, mmss, NOMBRE_CATEGORIA, NOMBRE_TIPO, numero, serieTexto } from '../ui/formato';
 import { ir, useAjustes, useConsulta } from '../ui/ganchos';
 import { SelectorEjercicio } from './Selector';
 
@@ -33,7 +33,8 @@ export function Ejercicios() {
       <Grupo>
         {lista.length === 0 && <Vacio>Tú decides tus ejercicios. Pulsa + para crear el primero.</Vacio>}
         {visibles.map((e) => (
-          <Fila key={e.id} titulo={e.name} sub={`${NOMBRE_TIPO[e.kind]} · descanso ${mmss(e.rest_seconds)}`} flecha
+          <Fila key={e.id} titulo={<span class={`con-punto cat-${categoria(e)}`}>{e.name}</span>}
+            sub={`${NOMBRE_TIPO[e.kind]} · descanso ${mmss(e.rest_seconds)}`} flecha
             onClick={() => ir(`/ejercicio/${e.id}`)} />
         ))}
       </Grupo>
@@ -93,7 +94,7 @@ export function Ejercicio({ id }: { id: string }) {
           </button>
         }
       />
-      <input class="titulo-editable" value={e.name} aria-label="Nombre del ejercicio"
+      <input class={`titulo-editable cat-${categoria(e)}`} value={e.name} aria-label="Nombre del ejercicio"
         onChange={(ev) => guardar('gym_exercises', id, { name: (ev.target as HTMLInputElement).value.trim() })} />
 
       {mejor && (
@@ -148,6 +149,16 @@ export function Ejercicio({ id }: { id: string }) {
       )}
 
       <Grupo titulo="Registro">
+        <div class="fila columna">
+          <div class="segmentos segmentos-cat" role="radiogroup" aria-label="Categoría">
+            {(Object.keys(NOMBRE_CATEGORIA) as Categoria[]).map((c) => (
+              <button key={c} role="radio" aria-checked={categoria(e) === c} class={`cat-${c} ${categoria(e) === c ? 'activo' : ''}`}
+                onClick={() => guardar('gym_exercises', id, { category: c })}>
+                {NOMBRE_CATEGORIA[c]}
+              </button>
+            ))}
+          </div>
+        </div>
         <div class="fila columna">
           <div class="segmentos" role="radiogroup" aria-label="Tipo de registro">
             {(Object.keys(NOMBRE_TIPO) as Tipo[]).map((t) => (

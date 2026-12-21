@@ -3,7 +3,7 @@ import type { Tipo } from '../datos/db';
 import { ejercicios } from '../datos/consultas';
 import { crearEjercicio } from '../datos/repo';
 import { Fila, Hoja, Icono } from '../ui/componentes';
-import { NOMBRE_TIPO } from '../ui/formato';
+import { categoria, NOMBRE_TIPO } from '../ui/formato';
 import { useConsulta } from '../ui/ganchos';
 
 /** Hoja para elegir un ejercicio o crearlo al momento. */
@@ -49,7 +49,7 @@ export function SelectorEjercicio({ abierta, cerrar, elegir, excluir = [] }: {
       )}
       <div class="tarjeta lista-hoja">
         {lista.map((e) => (
-          <Fila key={e.id} titulo={e.name} sub={NOMBRE_TIPO[e.kind]} onClick={() => fin(e.id)} />
+          <Fila key={e.id} titulo={<span class={`con-punto cat-${categoria(e)}`}>{e.name}</span>} sub={NOMBRE_TIPO[e.kind]} onClick={() => fin(e.id)} />
         ))}
         {lista.length === 0 && !q && <p class="vacio">Escribe el nombre para crear tu primer ejercicio.</p>}
       </div>

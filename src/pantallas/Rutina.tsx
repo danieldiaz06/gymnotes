@@ -3,7 +3,7 @@ import { db } from '../datos/db';
 import { entrenoEnCurso, mapaEjercicios } from '../datos/consultas';
 import { borrar, empezarEntreno, guardar } from '../datos/repo';
 import { Cabecera, confirmar, Fila, Grupo, Icono, Vacio } from '../ui/componentes';
-import { NOMBRE_TIPO } from '../ui/formato';
+import { categoria, NOMBRE_CATEGORIA, NOMBRE_TIPO } from '../ui/formato';
 import { ir, useConsulta } from '../ui/ganchos';
 import { SelectorEjercicio } from './Selector';
 
@@ -53,12 +53,13 @@ export function Rutina({ id }: { id: string }) {
         {ids.length === 0 && <Vacio>Añade los ejercicios en el orden en que los haces.</Vacio>}
         {ids.map((eid, i) => {
           const e = nombres?.get(eid);
+          const cat = categoria(e);
           return (
-            <div class="fila fila-orden" key={eid}>
+            <div class={`fila fila-orden cat-${cat}`} key={eid}>
               <span class="numero">{i + 1}</span>
               <div class="fila-texto">
                 <div class="fila-titulo">{e?.name ?? 'Ejercicio eliminado'}</div>
-                {e && <div class="fila-sub">{NOMBRE_TIPO[e.kind]}</div>}
+                {e && <div class="fila-sub">{cat !== 'fuerza' && <span class="texto-cat">{NOMBRE_CATEGORIA[cat]} · </span>}{NOMBRE_TIPO[e.kind]}</div>}
               </div>
               <button class="boton-icono" aria-label="Subir" disabled={i === 0} onClick={() => mover(i, -1)}>
                 <Icono n="arriba" tam={18} />

@@ -6,7 +6,7 @@ import {
 } from '../datos/repo';
 import { avisar, Cabecera, confirmar, Hoja, Icono, Vacio } from '../ui/componentes';
 import { empezarDescanso, pararDescanso, prepararSonido } from '../ui/descanso';
-import { dia, duracion, hora, mmss, numero, serieTexto } from '../ui/formato';
+import { categoria, dia, duracion, hora, mmss, NOMBRE_CATEGORIA, numero, serieTexto } from '../ui/formato';
 import { ir, useAjustes, useConsulta, useTic } from '../ui/ganchos';
 import { SelectorEjercicio } from './Selector';
 
@@ -278,10 +278,14 @@ function TarjetaEjercicio(p: {
     );
   }
   let n = 0;
+  const cat = categoria(e);
   return (
-    <section class="ejercicio">
+    <section class={`ejercicio cat-${cat}`}>
       <div class="ejercicio-cab">
-        <button class="ejercicio-nombre" onClick={() => ir(`/ejercicio/${e.id}`)}>{e.name}</button>
+        <div class="ejercicio-titulo">
+          {cat !== 'fuerza' && <span class="etiqueta-cat">{NOMBRE_CATEGORIA[cat]}</span>}
+          <button class="ejercicio-nombre" onClick={() => ir(`/ejercicio/${e.id}`)}>{e.name}</button>
+        </div>
         <button class="boton-icono puntos" aria-label={`Opciones de ${e.name}`} onClick={p.opciones}>
           <Icono n="puntos" />
         </button>

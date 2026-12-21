@@ -3,6 +3,9 @@ import Dexie, { type Table } from 'dexie';
 /** Qué se apunta en cada serie. */
 export type Tipo = 'weight_reps' | 'reps' | 'time';
 
+/** Para qué es el ejercicio: le da su color. null = fuerza (ejercicios de antes de existir). */
+export type Categoria = 'fuerza' | 'calentamiento' | 'isometrico';
+
 /** Columnas comunes, con el mismo nombre que en Supabase. */
 interface Base {
   id: string;
@@ -26,6 +29,7 @@ export interface Ejercicio extends Base {
   kind: Tipo;
   rest_seconds: number;
   notes: string;
+  category?: Categoria | null;
 }
 
 export interface Rutina extends Base {
@@ -67,7 +71,7 @@ export const TABLAS: NombreTabla[] = ['gym_exercises', 'gym_routines', 'gym_work
 
 /** Columnas que existen en el servidor (lo demás no se sube). */
 export const COLUMNAS: { [T in NombreTabla]: (keyof Filas[T])[] } = {
-  gym_exercises: ['id', 'created_at', 'updated_at', 'deleted_at', 'name', 'kind', 'rest_seconds', 'notes'],
+  gym_exercises: ['id', 'created_at', 'updated_at', 'deleted_at', 'name', 'kind', 'rest_seconds', 'notes', 'category'],
   gym_routines: ['id', 'created_at', 'updated_at', 'deleted_at', 'name', 'exercise_ids', 'sort_order'],
   gym_workouts: [
     'id', 'created_at', 'updated_at', 'deleted_at',

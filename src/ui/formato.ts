@@ -1,4 +1,4 @@
-import type { Serie, Tipo } from '../datos/db';
+import type { Categoria, Ejercicio, Serie, Tipo } from '../datos/db';
 
 export function mmss(segundos: number) {
   const s = Math.max(0, Math.round(segundos));
@@ -50,6 +50,13 @@ export const NOMBRE_TIPO: Record<Tipo, string> = {
   reps: 'Solo repeticiones',
   time: 'Tiempo',
 };
+
+export const NOMBRE_CATEGORIA: Record<Categoria, string> = {
+  fuerza: 'Fuerza',
+  calentamiento: 'Calentamiento',
+  isometrico: 'Isométrico',
+};
+export const categoria = (e: Pick<Ejercicio, 'category'> | undefined | null): Categoria => e?.category ?? 'fuerza';
 
 /** «hoy», «ayer», «hace 3 días», «hace 2 semanas». */
 export function hace(iso: string) {
