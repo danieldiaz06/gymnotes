@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/screenshots/gymnotes.png" alt="GymNotes screenshots: home, workout, exercise progress and history"></p>
 
-Installable web app (PWA) for iPhone, Android and desktop. It works **offline** and, once you sign in,
+Installable web app (PWA) for iPhone, Android, Linux and Windows. It works **offline** and, once you sign in,
 **syncs** across devices through the same [server](https://github.com/danieldiaz06/servidor) (Supabase)
 as my Calendar, Reminders and Notes apps. No ads, no trackers. The interface is in Spanish.
 
@@ -35,6 +35,14 @@ as my Calendar, Reminders and Notes apps. No ads, no trackers. The interface is 
 Open [gymnotes-xi.vercel.app](https://gymnotes-xi.vercel.app). On iPhone (Safari): Share → **Add to Home Screen**.
 On Android (Chrome): menu → **Install app**. On desktop (Chrome / Edge): the install icon in the address bar.
 
+**Android app:** [download GymNotes.apk](https://github.com/danieldiaz06/gymnotes/releases/latest/download/GymNotes.apk) (Android 8 or later). It opens this same web app full screen with the phone's
+Chrome, so it is tiny and shares the account and data with it.
+
+**Linux:** [download GymNotes-linux.sh](https://github.com/danieldiaz06/gymnotes/releases/latest/download/GymNotes-linux.sh) and run `bash GymNotes-linux.sh`. It adds the app to the menu in its own window,
+using Chrome, Chromium, Brave, Edge or Vivaldi; other browsers open it in a tab. Remove it with `bash GymNotes-linux.sh desinstalar`.
+
+It updates itself everywhere: you always get the latest version of the web app.
+
 ## How it's built
 
 - **Vite + TypeScript + Preact** (~110 kB gzipped).
@@ -43,6 +51,7 @@ On Android (Chrome): menu → **Install app**. On desktop (Chrome / Edge): the i
   per-table cursor are pulled, last write to reach the server wins; Realtime triggers a pull.
 - **Supabase** `gym_*` tables with row-level security, server-set `updated_at` and soft deletes.
 - **Service worker** (vite-plugin-pwa) caches the whole app and auto-updates.
+- **Android and Linux**: a Trusted Web Activity in [`android/`](android) and a script in [`linux/`](linux); the web app is not bundled.
 
 ## Development
 

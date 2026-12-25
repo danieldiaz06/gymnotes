@@ -11,5 +11,6 @@ adb logcat -c
 adb shell am start -n $P/com.google.androidbrowserhelper.trusted.LauncherActivity
 sleep 25
 adb exec-out screencap -p > capturas/gymnotes.png
+adb logcat -d | grep -E "AndroidRuntime|$P|TWA|TrustedWeb|CustomTabs|cr_|START u0" | tail -60
 adb shell dumpsys activity activities | grep ResumedActivity | grep com.android.chrome
 if adb logcat -d -s AndroidRuntime:E | grep "$P"; then exit 1; fi

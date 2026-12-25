@@ -8,7 +8,7 @@
 
 <p align="center"><img src="docs/screenshots/gymnotes.png" alt="Capturas de GymNotes: inicio, entreno, progreso de un ejercicio e historial"></p>
 
-App web instalable (PWA) para iPhone, Android y ordenador. Funciona **sin conexión** y,
+App web instalable (PWA) para iPhone, Android, Linux y Windows. Funciona **sin conexión** y,
 si entras con tu cuenta, se **sincroniza** entre dispositivos a través del mismo
 [servidor](https://github.com/danieldiaz06/servidor) (Supabase) que Calendario, Recordatorios y Notas.
 Sin anuncios, sin rastreadores y sin nada que no sea apuntar tu entreno.
@@ -40,6 +40,14 @@ Sin anuncios, sin rastreadores y sin nada que no sea apuntar tu entreno.
 2. iPhone (Safari): Compartir → **Añadir a pantalla de inicio**. Android (Chrome): menú → **Instalar app**.
 3. En el ordenador (Chrome / Edge): el icono de instalar en la barra de direcciones.
 
+**App para Android:** [descarga GymNotes.apk](https://github.com/danieldiaz06/gymnotes/releases/latest/download/GymNotes.apk) (Android 8 o posterior) y ábrela. Abre esta misma web a pantalla
+completa con el Chrome del móvil, así que pesa muy poco y comparte la cuenta y los datos con él.
+
+**Linux:** [descarga GymNotes-linux.sh](https://github.com/danieldiaz06/gymnotes/releases/latest/download/GymNotes-linux.sh) y ejecuta `bash GymNotes-linux.sh`. La añade al menú de apps en su propia ventana,
+con Chrome, Chromium, Brave, Edge o Vivaldi; con otro navegador se abre en una pestaña. Se quita con `bash GymNotes-linux.sh desinstalar`.
+
+En todos los sitios se actualiza sola: siempre se abre la última versión de la web.
+
 ## Cómo está hecha
 
 - **Vite + TypeScript + Preact**: unos 110 kB comprimidos, arranca al instante.
@@ -52,6 +60,8 @@ Sin anuncios, sin rastreadores y sin nada que no sea apuntar tu entreno.
   por el servidor y borrado lógico. La migración y su test están en el repo
   [servidor](https://github.com/danieldiaz06/servidor).
 - **Service worker** (vite-plugin-pwa): la app entera queda en caché y se actualiza sola.
+- **Android y Linux**: una [Trusted Web Activity](https://developer.android.com/develop/ui/views/layout/webapps/trusted-web-activities)
+  en [`android/`](android) y un script en [`linux/`](linux), sin copiar la web dentro.
 
 ## Desarrollo
 
