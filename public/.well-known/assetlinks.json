@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.misapps.gymnotes",
+      "sha256_cert_fingerprints": [
+        "AA:66:58:27:C5:0F:40:56:AE:FB:A8:A8:5D:38:E4:28:81:AC:7E:4E:C0:E2:BF:11:69:9B:A7:0A:91:6A:63:90"
+      ]
+    }
+  }
+]

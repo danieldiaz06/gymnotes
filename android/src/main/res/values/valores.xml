@@ -1,0 +1,5 @@
+<resources>
+    <color name="fondo">#151517</color>
+    <!-- La otra mitad está en https://gymnotes-xi.vercel.app/.well-known/assetlinks.json: así la web sale sin barra de direcciones. -->
+    <string name="web" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://gymnotes-xi.vercel.app\"}}]</string>
+</resources>
