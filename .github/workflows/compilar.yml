@@ -37,6 +37,7 @@ jobs:
           cp linux/instalar.sh GymNotes-linux.sh
       - uses: actions/upload-artifact@v7
         with:
+          retention-days: 1
           name: descarga-linux
           path: GymNotes-linux.sh
           if-no-files-found: error
@@ -87,11 +88,13 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
+          retention-days: 1
           name: capturas-android
           path: capturas
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
+          retention-days: 1
           name: descarga-android
           path: GymNotes.apk
           if-no-files-found: error
