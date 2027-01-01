@@ -5,7 +5,7 @@ on:
     # «multiplataforma» es la rama de pruebas: compila igual, pero no publica.
     branches: [main, multiplataforma]
     # La web se publica aparte y la app siempre abre la última: solo se compila si cambia la propia app.
-    paths: ['android/**', 'linux/**', '.github/workflows/compilar.yml']
+    paths: ['android/**', '.github/workflows/compilar.yml']
   pull_request:
   workflow_dispatch:
 
@@ -18,30 +18,6 @@ env:
   COMPILACION: ${{ github.run_number }}
 
 jobs:
-  linux:
-    name: Linux
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: shellcheck linux/instalar.sh
-      - name: Instalar y desinstalar
-        run: |
-          bash linux/instalar.sh
-          D=~/.local/share
-          sudo apt-get update -q && sudo apt-get install -yq desktop-file-utils
-          desktop-file-validate $D/applications/gymnotes-misapps.desktop
-          grep -q -- '--app=https://gymnotes-xi.vercel.app/' $D/applications/gymnotes-misapps.desktop
-          file $D/icons/hicolor/512x512/apps/gymnotes-misapps.png | grep 'PNG image data, 512 x 512'
-          bash linux/instalar.sh desinstalar
-          test ! -e $D/applications/gymnotes-misapps.desktop
-          cp linux/instalar.sh GymNotes-linux.sh
-      - uses: actions/upload-artifact@v7
-        with:
-          retention-days: 1
-          name: descarga-linux
-          path: GymNotes-linux.sh
-          if-no-files-found: error
-
   android:
     name: Android
     runs-on: ubuntu-latest
@@ -102,7 +78,7 @@ jobs:
   publicar:
     name: Publicar descargas
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [linux, android]
+    needs: [android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -112,12 +88,12 @@ jobs:
           path: descargas
           pattern: descarga-*
           merge-multiple: true
-      - name: Ficha con la suma de cada archivo
+      - name: Ficha con la suma del APK
         working-directory: descargas
         run: |
           ficha() { printf '{"nombre":"%s","sha256":"%s"}' "$1" "$(sha256sum "$1" | cut -d' ' -f1)"; }
-          for f in GymNotes-linux.sh GymNotes.apk; do test -s "$f"; done
-          printf '{"compilacion":%s,"archivos":{"linux":%s,"android":%s}}\n' "$COMPILACION" "$(ficha GymNotes-linux.sh)" "$(ficha GymNotes.apk)" > actualizacion.json
+          test -s GymNotes.apk
+          printf '{"compilacion":%s,"archivos":{"android":%s}}\n' "$COMPILACION" "$(ficha GymNotes.apk)" > actualizacion.json
           jq . actualizacion.json
       - name: Publicar la versión
         env:
@@ -127,5 +103,5 @@ jobs:
           gh release create "v1.0.$COMPILACION" descargas/* \
             --target "$GITHUB_SHA" \
             --title "GymNotes 1.0.$COMPILACION" \
-            --notes "Compilada automáticamente desde ${GITHUB_SHA}. Android: GymNotes.apk. Linux: GymNotes-linux.sh. La web se actualiza sola." \
+            --notes "Compilada automáticamente desde ${GITHUB_SHA}. Android: GymNotes.apk. La web se actualiza sola." \
             --latest
